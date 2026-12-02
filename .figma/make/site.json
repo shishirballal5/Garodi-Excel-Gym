@@ -1,0 +1,10 @@
+{
+  "description": "Streamline gym management with a user-friendly portal for membership management, trainer information, achievements, and secure payment processing.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
