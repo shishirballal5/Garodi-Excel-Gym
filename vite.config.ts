@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
@@ -24,7 +23,6 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
-      staticRouteDocuments(),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
@@ -360,22 +358,3 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
   }
 }
 
-/** Emit static HTML entry points for browser routes that must load on direct visits. */
-function staticRouteDocuments(): Plugin {
-  const routes = ['admin', 'admin/dashboard']
-
-  return {
-    name: 'static-route-documents',
-    apply: 'build',
-    async writeBundle(outputOptions) {
-      const outputDirectory = path.resolve(outputOptions.dir ?? 'dist')
-      const indexHtml = await readFile(path.join(outputDirectory, 'index.html'), 'utf8')
-
-      for (const route of routes) {
-        const routeDirectory = path.join(outputDirectory, route)
-        await mkdir(routeDirectory, { recursive: true })
-        await writeFile(path.join(routeDirectory, 'index.html'), indexHtml)
-      }
-    },
-  }
-}
